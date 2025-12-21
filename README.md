@@ -16,7 +16,7 @@ A modern, responsive web-based application form built using HTML and CSS. This p
 
 ## Demo
 
-![Screenshot of Application Form](https://github.com/reezmahanan/simple-Application-Form/blob/main/Screenshot%202025-09-06%20210501.png
+![Screenshot of Application Form](https://github.com/reezmahanan/simple-Application-Form/blob/main/simple%20application%20Form.png
 ) <!-- Add a screenshot named screenshot.png in your repo for better visuals -->
 
 ## Getting Started
