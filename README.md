@@ -128,13 +128,13 @@ http://localhost:5173
 ## 📸 Screenshots
 
 ### 📊 Dashboard Overview
-![Dashboard Overview](screenshots/dashboard.jpg)
+![Dashboard Overview](https://github.com/reezmahanan/Sarasavi-Connect/blob/main/Screenshots/dashboard.png)
 
 ### 📝 Student Registration Form
-![Student Registration Form](screenshots/registration_form.jpg)
+![Student Registration Form](https://github.com/reezmahanan/Sarasavi-Connect/blob/main/Screenshots/registration_form.png)
 
 ### 🌓 Premium Dark Mode
-![Premium Dark Mode](screenshots/dark_mode.jpg)
+![Premium Dark Mode](https://github.com/reezmahanan/Sarasavi-Connect/blob/main/Screenshots/dark_mode.png)
 
 ---
 
