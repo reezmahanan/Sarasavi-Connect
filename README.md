@@ -144,7 +144,6 @@ http://localhost:5173
 - MySQL or PostgreSQL Database
 - JWT Authentication
 - Email Notifications
-- PDF Student Registration Reports
 - Admin & Staff Roles
 - REST API Integration
 - Cloud Deployment (AWS / Vercel)
