@@ -204,35 +204,6 @@ The Vite development server will start on `http://localhost:5173` with automatic
 
 ---
 
-## 🧪 Verification & Automated Testing
-
-The backend includes a comprehensive suite of unit and integration tests verifying authentication, role-based authorization, security filters, document upload restrictions, PII scrubbing, and the complete 14-step industrial training lifecycle.
-
-Run the test suite:
-```bash
-mvn -f backend/pom.xml test
-```
-
-### Verified Test Results:
-```text
-[INFO] Running com.sarasavi.connect.AuthAndRbacTests
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Running com.sarasavi.connect.AiAndDocumentSecurityTests
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Running com.sarasavi.connect.CompleteEndToEndWorkflowIntegrationTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
-[INFO] ------------------------------------------------------------------------
-[INFO] BUILD SUCCESS
-[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
-```
-
-Frontend production build check:
-```bash
-npm run build
-```
-Builds cleanly with zero errors to `dist/`.
-
----
 
 ## 📖 API Documentation
 
