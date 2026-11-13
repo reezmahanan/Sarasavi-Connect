@@ -1,0 +1,69 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: sarasavi-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password_dev123
+      MYSQL_DATABASE: sarasavi_db
+      MYSQL_USER: sarasavi_user
+      MYSQL_PASSWORD: sarasavi_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "sarasavi_user", "-psarasavi_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - sarasavi-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sarasavi-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod,mysql
+      DB_URL: jdbc:mysql://mysql:3306/sarasavi_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      DB_USERNAME: sarasavi_user
+      DB_PASSWORD: sarasavi_pass
+      JWT_SECRET: ${JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-1.5-flash}
+      GEMINI_MOCK_MODE: ${GEMINI_MOCK_MODE:-true}
+    ports:
+      - "8080:8080"
+    volumes:
+      - document_uploads:/app/uploads/documents
+    networks:
+      - sarasavi-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sarasavi-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+      - "80:80"
+    networks:
+      - sarasavi-network
+
+volumes:
+  mysql_data:
+  document_uploads:
+
+networks:
+  sarasavi-network:
+    driver: bridge

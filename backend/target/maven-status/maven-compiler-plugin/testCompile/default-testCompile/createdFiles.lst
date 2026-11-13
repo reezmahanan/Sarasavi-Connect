@@ -1,0 +1,3 @@
+com\sarasavi\connect\AiAndDocumentSecurityTests.class
+com\sarasavi\connect\AuthAndRbacTests.class
+com\sarasavi\connect\CompleteEndToEndWorkflowIntegrationTest.class

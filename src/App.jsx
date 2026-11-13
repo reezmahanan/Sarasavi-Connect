@@ -1,280 +1,149 @@
 import React, { useState, useEffect } from 'react';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
-import DashboardOverview from './components/DashboardOverview';
-import RegistrationForm from './components/RegistrationForm';
-import StudentDirectory from './components/StudentDirectory';
-import { StudentDetailModal, StudentEditModal } from './components/StudentModal';
-import CoursesPanel from './components/CoursesPanel';
-import PaymentsPanel from './components/PaymentsPanel';
-import ReportsPanel from './components/ReportsPanel';
-import SettingsPanel from './components/SettingsPanel';
+import LocalStorageMigrator from './components/LocalStorageMigrator';
+import { LoginPage, RegisterPage } from './pages/AuthPages';
+import DashboardPage from './pages/DashboardPage';
+import OpportunitiesPage from './pages/OpportunitiesPage';
+import ApplicationsPage from './pages/ApplicationsPage';
+import PlacementsPage from './pages/PlacementsPage';
+import TrainingDiaryPage from './pages/TrainingDiaryPage';
+import AiCareerAssistantPage from './pages/AiCareerAssistantPage';
+import CompaniesPage from './pages/CompaniesPage';
+import ReportsPage from './pages/ReportsPage';
+import ProfilePage from './pages/ProfilePage';
+import AdminPage from './pages/AdminPage';
+import './App.css';
 
-// Pre-populated Sri Lankan Demo Students
-const INITIAL_STUDENTS = [
-  {
-    id: "SAR-2026-0001",
-    name: "Nimal Silva",
-    email: "nimal.silva@gmail.com",
-    phone: "0771234567",
-    dob: "2003-05-14",
-    gender: "Male",
-    nic: "200313501234",
-    province: "Western",
-    district: "Colombo",
-    course: "BSc (Hons) in Software Engineering",
-    semester: "Year 1 - Semester 1",
-    alStream: "Physical Science (Maths)",
-    alIndex: "1234567",
-    zScore: "1.9542",
-    status: "Active",
-    avatar: ""
-  },
-  {
-    id: "SAR-2026-0002",
-    name: "Sanduni Perera",
-    email: "sanduni.p@yahoo.com",
-    phone: "0719876543",
-    dob: "2004-09-22",
-    gender: "Female",
-    nic: "200458904321",
-    province: "Central",
-    district: "Kandy",
-    course: "BSc (Hons) in Data Science",
-    semester: "Year 1 - Semester 1",
-    alStream: "Biological Science (Biology)",
-    alIndex: "7654321",
-    zScore: "2.1023",
-    status: "Active",
-    avatar: ""
-  },
-  {
-    id: "SAR-2026-0003",
-    name: "Arshad Rahuman",
-    email: "arshad.rah@gmail.com",
-    phone: "0764532109",
-    dob: "2002-11-05",
-    gender: "Male",
-    nic: "200231209876",
-    province: "Southern",
-    district: "Galle",
-    course: "BM (Hons) in Business Management",
-    semester: "Year 2 - Semester 1",
-    alStream: "Commerce",
-    alIndex: "8472910",
-    zScore: "1.6541",
-    status: "Pending",
-    avatar: ""
-  },
-  {
-    id: "SAR-2026-0004",
-    name: "Thilan Wijesinghe",
-    email: "thilan.w@outlook.com",
-    phone: "0751122334",
-    dob: "2003-01-30",
-    gender: "Male",
-    nic: "200303004455",
-    province: "North Western",
-    district: "Kurunegala",
-    course: "BSc (Hons) in Information Technology",
-    semester: "Year 1 - Semester 2",
-    alStream: "Technology",
-    alIndex: "4920193",
-    zScore: "1.8210",
-    status: "Inactive",
-    avatar: ""
-  }
-];
-
-export default function App() {
-  const [students, setStudents] = useState(() => {
-    const saved = localStorage.getItem('sarasavi_students');
-    return saved ? JSON.parse(saved) : INITIAL_STUDENTS;
-  });
-
-  const [portalName, setPortalName] = useState(() => {
-    return localStorage.getItem('sarasavi_portal_name') || 'Sarasavi Connect';
-  });
-
+function MainApp() {
+  const { isAuthenticated, role, loading } = useAuth();
   const [activeTab, setActiveTab] = useState('dashboard');
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('sarasavi_theme') || 'light';
-  });
+  const [portalName] = useState('Sarasavi Connect');
+  const [showAuthMode, setShowAuthMode] = useState('login'); // 'login' or 'register'
+  const [showMigrator, setShowMigrator] = useState(false);
+  const [hasLegacyData, setHasLegacyData] = useState(false);
 
-  // Modals state
-  const [selectedStudent, setSelectedStudent] = useState(null);
-  const [editingStudent, setEditingStudent] = useState(null);
-
-  // Sync state with localStorage
+  // Force clean default light theme and remove any old dark theme setting
   useEffect(() => {
-    localStorage.setItem('sarasavi_students', JSON.stringify(students));
-  }, [students]);
+    document.documentElement.setAttribute('data-theme', 'light');
+    localStorage.removeItem('sarasavi_theme');
+  }, []);
 
+  // Check if legacy browser data exists
   useEffect(() => {
-    localStorage.setItem('sarasavi_portal_name', portalName);
-  }, [portalName]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('sarasavi_theme', theme);
-  }, [theme]);
-
-  const resetDatabase = () => {
-    localStorage.removeItem('sarasavi_students');
-    localStorage.removeItem('sarasavi_payments');
-    localStorage.removeItem('sarasavi_courses');
-    localStorage.removeItem('sarasavi_portal_name');
-    window.location.reload();
-  };
-
-  // CRUD handlers
-  const addStudent = (studentData) => {
-    // Generate Sri Lankan format Student ID: SAR-YYYY-XXXX
-    const currentYear = new Date().getFullYear();
-    
-    // Find highest index suffix to prevent duplicate ID issues
-    let nextNum = 1;
-    if (students.length > 0) {
-      const ids = students.map(s => {
-        const parts = s.id.split('-');
-        return parts.length === 3 ? parseInt(parts[2], 10) : 0;
-      });
-      nextNum = Math.max(...ids) + 1;
+    try {
+      const raw = localStorage.getItem('sarasavi_students');
+      if (raw && JSON.parse(raw).length > 0) {
+        setHasLegacyData(true);
+      }
+    } catch {
+      setHasLegacyData(false);
     }
+  }, []);
 
-    const generatedId = `SAR-${currentYear}-${String(nextNum).padStart(4, '0')}`;
-    
-    const newStudent = {
-      id: generatedId,
-      ...studentData
-    };
+  if (loading) {
+    return (
+      <div className="app-loader">
+        <div className="spinner-large"></div>
+        <p>Loading Sarasavi Connect Platform...</p>
+      </div>
+    );
+  }
 
-    setStudents(prev => [...prev, newStudent]);
-  };
-
-  const deleteStudent = (id) => {
-    setStudents(prev => prev.filter(student => student.id !== id));
-  };
-
-  const updateStudent = (updatedStudent) => {
-    setStudents(prev => prev.map(student => 
-      student.id === updatedStudent.id ? updatedStudent : student
-    ));
-  };
-
-  // Date formatted nicely for header
-  const getFormattedDate = () => {
-    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-    return new Date().toLocaleDateString('en-US', options);
-  };
+  // Not authenticated: Show Login or Student Registration
+  if (!isAuthenticated) {
+    return (
+      <div className="auth-wrapper">
+        {showAuthMode === 'login' ? (
+          <LoginPage onSwitchToRegister={() => setShowAuthMode('register')} />
+        ) : (
+          <RegisterPage onSwitchToLogin={() => setShowAuthMode('login')} />
+        )}
+      </div>
+    );
+  }
 
   return (
-    <div className="app-container">
+    <div className="app-container" data-theme="light">
       {/* Sidebar Navigation */}
       <Sidebar 
         activeTab={activeTab} 
         setActiveTab={setActiveTab} 
-        theme={theme} 
-        setTheme={setTheme}
         portalName={portalName}
       />
 
-      {/* Main View Area */}
-      <main className="main-content">
-        {/* Dynamic header Banner */}
-        <header className="page-header">
-          <div className="header-title">
-            <h1>
-              {activeTab === 'dashboard' && "Dashboard Overview"}
-              {activeTab === 'registration' && "Student Registration"}
-              {activeTab === 'courses' && "Academic Programs"}
-              {activeTab === 'students' && "Student Directory"}
-              {activeTab === 'payments' && "Fees & Payments"}
-              {activeTab === 'reports' && "Intake & Financial Reports"}
-              {activeTab === 'settings' && "System Configuration"}
-            </h1>
-            <p>
-              {activeTab === 'dashboard' && "High-level summary of portal activity, programs, and enrolees."}
-              {activeTab === 'registration' && "Enroll a new student. Ensure all credentials align with Ministry of Higher Education."}
-              {activeTab === 'courses' && "Manage and inspect available academic degree tracks."}
-              {activeTab === 'students' && "View, filter, edit, and manage registered student profiles."}
-              {activeTab === 'payments' && "Review transaction records and log fee settlements."}
-              {activeTab === 'reports' && "Export official system lists and financial statements."}
-              {activeTab === 'settings' && "Change portal branding name or reset local databases."}
-            </p>
-          </div>
-          <div className="header-meta">
-            <div className="header-date">
-              <span>{getFormattedDate()}</span>
-            </div>
-          </div>
-        </header>
-
-        {/* Tab switcher renderer */}
-        {activeTab === 'dashboard' && (
-          <DashboardOverview 
-            students={students} 
-            setActiveTab={setActiveTab}
-            setSelectedStudent={setSelectedStudent}
-          />
-        )}
-
-        {activeTab === 'registration' && (
-          <RegistrationForm 
-            addStudent={addStudent} 
-          />
-        )}
-
-        {activeTab === 'courses' && (
-          <CoursesPanel 
-            students={students}
-          />
-        )}
-
-        {activeTab === 'students' && (
-          <StudentDirectory 
-            students={students} 
-            deleteStudent={deleteStudent}
-            setEditingStudent={setEditingStudent}
-            setSelectedStudent={setSelectedStudent}
-          />
-        )}
-
-        {activeTab === 'payments' && (
-          <PaymentsPanel 
-            students={students}
-          />
-        )}
-
-        {activeTab === 'reports' && (
-          <ReportsPanel 
-            students={students}
-          />
-        )}
-
-        {activeTab === 'settings' && (
-          <SettingsPanel 
-            portalName={portalName}
-            setPortalName={setPortalName}
-            resetDatabase={resetDatabase}
-          />
-        )}
-      </main>
-
-      {/* Overlay Modals */}
-      {selectedStudent && (
-        <StudentDetailModal 
-          student={selectedStudent} 
-          onClose={() => setSelectedStudent(null)} 
+      {/* Main Content Area */}
+      <div className="content-layout">
+        <Navbar 
+          onOpenMigration={hasLegacyData ? () => setShowMigrator(true) : null}
         />
-      )}
 
-      {editingStudent && (
-        <StudentEditModal 
-          student={editingStudent} 
-          onClose={() => setEditingStudent(null)} 
-          updateStudent={updateStudent}
+        <main className="main-content">
+          {/* Header Banner */}
+          <header className="page-header">
+            <div className="header-title">
+              <h1>
+                {activeTab === 'dashboard' && "Dashboard Overview"}
+                {activeTab === 'opportunities' && "Training & Internship Opportunities"}
+                {activeTab === 'applications' && "Internship Applications Pipeline"}
+                {activeTab === 'placement' && (role === 'STUDENT' ? "My Training Placement" : "Placements & Coordinator Approvals")}
+                {activeTab === 'diaries' && "Weekly Industrial Training Diary"}
+                {activeTab === 'ai-assistant' && "AI Career & Training Assistant"}
+                {activeTab === 'companies' && "Partner Organizations & Industry Registry"}
+                {activeTab === 'reports' && "Training Reports & Audit Records"}
+                {activeTab === 'profile' && "Student Profile & CV Management"}
+                {activeTab === 'admin' && "System Administration & Audit History"}
+              </h1>
+              <p>
+                {activeTab === 'dashboard' && "High-level summary of placements, active trainees, and application progress."}
+                {activeTab === 'opportunities' && "Browse verified employer opportunities or post new internship tracks."}
+                {activeTab === 'applications' && "Track student lifecycle decisions from submission to placement offer acceptance."}
+                {activeTab === 'placement' && "Manage formal institutional placement approvals, assigned mentors, and agreements."}
+                {activeTab === 'diaries' && "Maintain logbook reflections, record tasks, and receive supervisor sign-offs."}
+                {activeTab === 'ai-assistant' && "AI-powered CV match guidance and structured weekly training diary assistant."}
+                {activeTab === 'companies' && "Directory of accredited employers and institutional training partners."}
+                {activeTab === 'reports' && "Exportable cohort registries and official system-generated training summaries."}
+                {activeTab === 'profile' && "Keep your competencies, preferred work arrangement, and CV up to date."}
+                {activeTab === 'admin' && "System user roles, privileged account invitations, and tamper-resistant audit logs."}
+              </p>
+            </div>
+          </header>
+
+          {/* Dynamic Active View Panel */}
+          <div className="page-body">
+            {activeTab === 'dashboard' && <DashboardPage setActiveTab={setActiveTab} />}
+            {activeTab === 'opportunities' && <OpportunitiesPage />}
+            {activeTab === 'applications' && <ApplicationsPage />}
+            {activeTab === 'placement' && <PlacementsPage />}
+            {activeTab === 'diaries' && <TrainingDiaryPage />}
+            {activeTab === 'ai-assistant' && <AiCareerAssistantPage setActiveTab={setActiveTab} />}
+            {activeTab === 'companies' && <CompaniesPage />}
+            {activeTab === 'reports' && <ReportsPage />}
+            {activeTab === 'profile' && <ProfilePage />}
+            {activeTab === 'admin' && <AdminPage />}
+          </div>
+        </main>
+      </div>
+
+      {/* Legacy Data Migration Modal */}
+      {showMigrator && (
+        <LocalStorageMigrator 
+          isOpen={showMigrator}
+          onClose={() => {
+            setShowMigrator(false);
+            setHasLegacyData(false);
+          }}
         />
       )}
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <MainApp />
+    </AuthProvider>
   );
 }

@@ -1,0 +1,13 @@
+-- V2__seed_demo_data.sql
+-- Fictional Sri Lankan companies and demonstration records
+
+INSERT INTO companies (id, name, industry, description, location, district, website, recognition_status, verification_notes, verified_at, created_at) VALUES
+(1, 'Lanka Cloud Innovations (Pvt) Ltd [Fictional]', 'Software & Cloud Services', 'Leading fictional Colombo enterprise specializing in microservices and cloud engineering for Sri Lankan industries.', 'Orion City, Colombo 09', 'Colombo', 'https://fictional-lankacloud.lk', 'PENDING_VERIFICATION', 'Training curriculum submitted to university industrial liaison unit for verification.', NULL, NOW()),
+(2, 'Ceylon Digital Labs [Fictional]', 'FinTech & AI Solutions', 'Fictional digital accelerator developing modern digital banking and enterprise analytics platforms.', 'Kandy Technology Park, Kandy', 'Kandy', 'https://fictional-ceylondigital.lk', 'VERIFIED', 'Verified by University Industrial Training Unit on 2026-01-15.', '2026-01-15 10:00:00', NOW()),
+(3, 'Ruhuna Software Solutions [Fictional]', 'Mobile & IoT Systems', 'Fictional southern software studio focusing on cross-platform mobile apps and smart agricultural sensors.', 'Karapitiya Road, Galle', 'Galle', 'https://fictional-ruhunasoft.lk', 'UNKNOWN', 'Self-registered partner organization. Formal inspection pending.', NULL, NOW());
+
+INSERT INTO internships (id, company_id, title, description, required_skills, location, work_arrangement, duration_weeks, stipend_monthly, deadline, available_positions, status, created_at) VALUES
+(1, 1, 'Associate Full-Stack Trainee (Spring Boot & React)', 'Join our agile development crew building scalable enterprise web applications with Java Spring Boot, React, and MySQL. You will participate in sprint ceremonies, write unit tests, and integrate REST APIs.', 'Java, Spring Boot, React, JavaScript, MySQL, REST APIs, Git', 'Colombo 09', 'HYBRID', 24, 45000.00, '2026-12-31', 3, 'OPEN', NOW()),
+(2, 1, 'Junior Cloud & DevOps Trainee', 'Hands-on training in containerization with Docker, CI/CD pipelines, AWS/GCP cloud basics, and Linux administration.', 'Colombo 09', 'REMOTE', 24, 40000.00, '2026-12-31', 2, 'OPEN', NOW()),
+(3, 2, 'Data Engineering & Analytics Intern', 'Work with modern data pipelines, SQL transformations, Python data processing, and analytical dashboards.', 'Kandy', 'HYBRID', 24, 50000.00, '2026-11-30', 2, 'OPEN', NOW()),
+(4, 3, 'Mobile App Development Trainee', 'Develop responsive mobile applications using React Native and Flutter with real-time backend integrations.', 'Galle', 'ONSITE', 24, 35000.00, '2026-12-15', 1, 'OPEN', NOW());
